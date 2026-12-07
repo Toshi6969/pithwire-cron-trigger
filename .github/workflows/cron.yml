@@ -14,6 +14,9 @@ name: PithWire Cron Trigger (Failover for CF scheduled)
 # 2026-10-05 更新:
 #   - `|| echo` で失敗を握りつぶすのをやめた。HTTP ステータスと JSON の success を検査し、
 #     1 言語でも失敗したら最後に exit 1 (ジョブが赤くなり GitHub から通知が届く)
+#
+# 2026-12-07 更新:
+#   - ko / hi / id / fr の配信を止め、ja と en だけにした（worker は退役した言語を 400 で返す）
 
 on:
   schedule:
@@ -27,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Trigger 6-language distribution (catchup only if CF scheduled failed)
+      - name: Trigger ja/en distribution (catchup only if CF scheduled failed)
         env:
           RUN_KEY: ${{ secrets.RUN_KEY }}
         run: |
@@ -38,7 +41,7 @@ jobs:
           # (Previously `|| echo` swallowed every failure: 403s went unnoticed for months.)
           echo "Starting at $(date -u +%H:%M:%S) UTC"
           FAILED=""
-          for LANG in ja en ko hi id fr; do
+          for LANG in ja en; do
             echo ""
             echo "=== Processing $LANG ==="
             HTTP=$(curl -sS --max-time 300 -o body.txt -w "%{http_code}" \
